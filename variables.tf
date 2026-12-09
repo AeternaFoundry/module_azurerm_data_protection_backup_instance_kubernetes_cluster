@@ -17,6 +17,10 @@ Optional:
         - included_resource_types (optional)
         - label_selectors (optional)
         - volume_snapshot_enabled (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
 EOT
 
   type = map(object({
@@ -35,6 +39,44 @@ EOT
       label_selectors                  = optional(list(string))
       volume_snapshot_enabled          = optional(bool)
     }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+    }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.data_protection_backup_instance_kubernetes_clusters : (
+        length(v.snapshot_resource_group_name) <= 90
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: invalid when len(value) > 90]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_protection_backup_instance_kubernetes_clusters : (
+        !endswith(v.snapshot_resource_group_name, ".")
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must not end with \".\"]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_protection_backup_instance_kubernetes_clusters : (
+        length(v.snapshot_resource_group_name) != 0
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_protection_backup_instance_kubernetes_clusters : (
+        can(regex("^[-\\w._()]+$", v.snapshot_resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 

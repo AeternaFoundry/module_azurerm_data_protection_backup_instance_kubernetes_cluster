@@ -20,5 +20,14 @@ resource "azurerm_data_protection_backup_instance_kubernetes_cluster" "data_prot
       volume_snapshot_enabled          = backup_datasource_parameters.value.volume_snapshot_enabled
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+    }
+  }
 }
 
